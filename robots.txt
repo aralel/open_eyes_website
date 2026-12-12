@@ -17,5 +17,4 @@ User-agent: Applebot-Extended
 User-agent: CCBot
 Allow: /
 
-# Replace the domain once the site has one (see README).
-Sitemap: https://your-domain.example/sitemap.xml
+Sitemap: https://openeyes.aralel.com/sitemap.xml

@@ -365,6 +365,20 @@
     });
   }
 
+  // ---- Phone menu ------------------------------------------------------------------------------
+
+  // The browser opens and closes the menu itself (popover). This only closes it when the wide layout takes over,
+  // and when leaving the page, so the Back button does not return to an open menu.
+  function setUpSiteMenu() {
+    const siteMenu = document.getElementById("site-menu");
+    if (!siteMenu || typeof siteMenu.hidePopover !== "function") return;
+    const closeSiteMenu = () => {
+      if (siteMenu.matches(":popover-open")) siteMenu.hidePopover();
+    };
+    window.matchMedia("(max-width: 719px)").addEventListener("change", closeSiteMenu);
+    window.addEventListener("pagehide", closeSiteMenu);
+  }
+
   // ---- Footer year -----------------------------------------------------------------------------
 
   function setCurrentYear() {
@@ -378,5 +392,6 @@
     if (demoElement) setUpDemo(demoElement);
     setUpAudienceIllustrations();
     setCurrentYear();
+    setUpSiteMenu();
   });
 })();

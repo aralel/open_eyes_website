@@ -137,18 +137,95 @@ img, svg { max-width: 100%; }
 }
 .brand img { width: 34px; height: 34px; flex: none; border-radius: 8px; }
 
-.site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px 20px; flex-wrap: wrap; }
+/* One list for both layouts: an inline row on wide screens, a popover panel under the Menu button on phones.
+   The resets undo the browser's own popover styles for the inline row. */
+.site-menu {
+  position: static;
+  width: auto;
+  height: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+  display: flex;
+  gap: 4px 20px;
+  flex-wrap: wrap;
+}
+.menu-button { display: none; }
 .site-nav a { color: var(--color-ink-muted); text-decoration: none; font-weight: 600; font-size: var(--step--1); padding: 6px 0; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--color-ink); }
 .site-nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--color-ring); }
 
-.language-switch { display: flex; align-items: center; gap: 8px; font-size: var(--step--1); font-weight: 600; color: var(--color-ink-muted); }
-.language-switch a { color: var(--color-ink-muted); text-decoration: none; padding: 6px 0; }
+.language-switch { display: flex; align-items: center; gap: 4px; font-weight: 600; }
+.language-switch a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--color-ink-muted); text-decoration: none; }
 .language-switch a:hover, .language-switch a[aria-current] { color: var(--color-ink); }
 .language-switch a[aria-current] { box-shadow: inset 0 -3px 0 var(--color-ring); }
 @media (max-width: 719px) {
-  .language-switch { order: 2; }
-  .site-nav { order: 3; flex-basis: 100%; }
+  .site-header { padding: 10px 0; }
+  .site-header .wrap { gap: 8px; }
+  .brand { margin-right: auto; white-space: nowrap; }
+  .language-switch { order: 2; gap: 0; }
+  .site-nav { order: 3; }
+}
+/* Browsers without popover support skip this block and keep the links as a plain row. */
+@supports selector(:popover-open) {
+  @media (max-width: 719px) {
+    .menu-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-pill);
+      background: var(--color-surface);
+      color: var(--color-ink);
+      font: 600 var(--step--1) / 1 var(--font-body);
+      cursor: pointer;
+      anchor-name: --menu-button;
+    }
+    .site-menu {
+      position: fixed;
+      inset: 64px var(--page-gutter) auto;
+      top: calc(anchor(--menu-button bottom) + 8px);
+      max-height: calc(100vh - 88px);
+      max-height: calc(100dvh - 88px);
+      padding: 8px;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-panel);
+      background: var(--color-surface);
+      color: var(--color-ink);
+      box-shadow: 0 24px 48px -16px rgba(10, 16, 34, 0.5);
+      overflow: auto;
+    }
+    .site-menu:not(:popover-open) { display: none; }
+    .site-menu:popover-open { display: grid; gap: 2px; }
+    .site-menu::backdrop { background: rgba(10, 16, 34, 0.35); }
+    .site-menu a {
+      display: flex;
+      align-items: center;
+      min-height: 52px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      color: var(--color-ink);
+      font-size: var(--step-0);
+    }
+    .site-menu a:hover { background: var(--color-surface-sunken); }
+    .site-menu a:focus-visible { outline-offset: -3px; }
+    .site-menu a[aria-current="page"] { background: var(--color-surface-sunken); box-shadow: inset 4px 0 0 var(--color-ring); font-weight: 750; }
+  }
+  /* Narrow phones: icon only so the header stays on one row; the word stays for screen readers. */
+  @media (max-width: 399px) {
+    .site-header .wrap { gap: 4px; }
+    .brand { gap: 8px; }
+    .menu-button { padding: 0; }
+    .menu-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
 }
 
 /* ---- Buttons ----------------------------------------------------------------------------- */
@@ -345,6 +422,53 @@ img, svg { max-width: 100%; }
 .cta-band { padding: 64px 0 80px; }
 .cta-band .wrap { display: grid; gap: 16px; justify-items: start; }
 
+/* App screenshots: a swipeable row on phones, a grid on wider screens. The captions are text, not part of the image. */
+.app-shots { padding-top: 16px; }
+.app-shot-scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--page-gutter);
+  margin: 0 calc(-1 * var(--page-gutter)) 16px;
+  padding: 4px var(--page-gutter) 12px;
+}
+.app-shot-list { list-style: none; margin: 0; padding: 0; display: flex; gap: 16px; width: max-content; }
+.app-shot-list li { width: 282px; scroll-snap-align: start; }
+@media (min-width: 900px) {
+  .app-shot-scroller { overflow: visible; margin-inline: 0; padding-inline: 0; }
+  .app-shot-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; width: auto; }
+  .app-shot-list li { width: auto; }
+}
+.app-shot-card {
+  margin: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 18px;
+  border-radius: var(--radius-panel);
+  color: #fff;
+  text-align: center;
+  background: linear-gradient(155deg, #2460ec, #5b3df5 55%, #8a2be8);
+}
+.app-shot-list li:nth-child(even) .app-shot-card { background: linear-gradient(155deg, #5b3df5, #9a2be6 60%, #b92b92); }
+.app-shot-card h3 { font-size: var(--step-2); margin-bottom: 8px; }
+.app-shot-card p { margin: 0; }
+.app-shot-card img, .guide-with-shot > img, .guide-shots img {
+  display: block;
+  width: min(100%, 270px);
+  height: auto;
+  border: 5px solid #0f0d2c;
+  border-radius: 26px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.fix-ways ol { padding-left: 1.3em; }
+.fix-ways li { margin-bottom: 0.4em; }
+.fix-ways li::marker { font-weight: 700; }
+
 /* ---- Long-form pages --------------------------------------------------------------------- */
 
 .page-header { padding: 32px 0 8px; }
@@ -386,7 +510,17 @@ img, svg { max-width: 100%; }
   background: var(--color-ring);
   color: var(--color-ring-ink);
 }
-.tutorial-step h2 { margin-top: 0; }
+.tutorial-step h3 { font-size: var(--step-2); margin-top: 0; }
+
+.jump-links { display: flex; flex-wrap: wrap; gap: 4px 24px; font-weight: 600; }
+.jump-links a { padding: 6px 0; }
+.guide-with-shot { display: grid; gap: 24px; justify-items: center; margin: 1.5em 0; }
+@media (min-width: 760px) { .guide-with-shot { grid-template-columns: 1fr 270px; gap: 48px; align-items: center; } }
+.guide-steps > li { margin-bottom: 1.2em; }
+.guide-steps > li::marker { font-weight: 700; }
+.guide-steps h3 { margin: 0 0 0.3em; }
+.guide-shots { display: flex; flex-wrap: wrap; gap: 20px; }
+.guide-shots img { width: 230px; }
 
 .faq details { border-top: 1px solid var(--color-line); padding: 4px 0; }
 .faq details:last-of-type { border-bottom: 1px solid var(--color-line); }
@@ -429,5 +563,5 @@ img, svg { max-width: 100%; }
 .site-footer a { color: var(--color-ink-muted); }
 .site-footer a:hover { color: var(--color-ink); }
 
-/* Flags are emoji; the text label stays so platforms that draw them as letters (Windows) still read well. */
-.language-switch .flag { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 1.15em; line-height: 1; margin-right: 2px; }
+/* Flags are emoji; Windows draws them as the letters GB and DE. The language name is in each link's aria-label and title. */
+.language-switch .flag { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 1.5rem; line-height: 1; }
